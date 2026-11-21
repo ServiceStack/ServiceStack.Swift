@@ -1,5 +1,5 @@
 /* Options:
-Date: 2024-11-25 09:52:37
+Date: 2024-11-26 04:31:13
 SwiftVersion: 6.0
 Version: 8.41
 Tip: To override a DTO option, remove "//" prefix before updating
@@ -9,7 +9,7 @@ BaseUrl: https://openai.servicestack.net
 //AddModelExtensions: True
 //AddServiceStackTypes: True
 //MakePropertiesOptional: True
-IncludeTypes: OpenAiChatCompletion.*,ToolCall,SpeechToText.*
+IncludeTypes: OpenAiChatCompletion.*,ToolCall,SpeechToText.*,WatermarkVideo.*
 //ExcludeTypes: 
 //ExcludeGenericBaseTypes: False
 //AddResponseStatus: False
@@ -105,6 +105,49 @@ public class SpeechToText : IReturn, IGeneration, Codable
     required public init(){}
 }
 
+/**
+* Watermark video
+*/
+// @Api(Description="Watermark video")
+public class WatermarkVideo : IReturn, IMediaTransform, Codable
+{
+    public typealias Return = ArtifactGenerationResponse
+
+    /**
+    * The video file to be watermarked
+    */
+    // @ApiMember(Description="The video file to be watermarked")
+    // @Required()
+    public var video:String?
+
+    /**
+    * The image file to use as a watermark
+    */
+    // @ApiMember(Description="The image file to use as a watermark")
+    // @Required()
+    public var watermark:String?
+
+    /**
+    * Position of the watermark
+    */
+    // @ApiMember(Description="Position of the watermark")
+    public var position:WatermarkPosition?
+
+    /**
+    * Optional client-provided identifier for the request
+    */
+    // @ApiMember(Description="Optional client-provided identifier for the request")
+    public var refId:String?
+
+    /**
+    * Tag to identify the request
+    */
+    // @ApiMember(Description="Tag to identify the request")
+    public var tag:String?
+
+    required public init(){}
+}
+
 // @DataContract
 public class OpenAiChatResponse : Codable
 {
@@ -184,11 +227,48 @@ public class TextGenerationResponse : Codable
     required public init(){}
 }
 
+/**
+* Response object for artifact generation requests
+*/
+// @Api(Description="Response object for artifact generation requests")
+public class ArtifactGenerationResponse : Codable
+{
+    /**
+    * List of generated outputs
+    */
+    // @ApiMember(Description="List of generated outputs")
+    public var results:[ArtifactOutput]?
+
+    /**
+    * Detailed response status information
+    */
+    // @ApiMember(Description="Detailed response status information")
+    public var responseStatus:ResponseStatus?
+
+    required public init(){}
+}
+
+public protocol IMediaTransform
+{
+    var refId:String? { get set }
+    var tag:String? { get set }
+
+}
+
 public protocol IGeneration
 {
     var refId:String? { get set }
     var tag:String? { get set }
 
+}
+
+public enum WatermarkPosition : String, Codable
+{
+    case TopLeft
+    case TopRight
+    case BottomLeft
+    case BottomRight
+    case Center
 }
 
 /**
@@ -387,6 +467,29 @@ public class OpenAiChat : Codable
     // @DataMember(Name="user")
     // @ApiMember(Description="A unique identifier representing your end-user, which can help OpenAI to monitor and detect abuse.")
     public var user:String?
+
+    required public init(){}
+}
+
+public class ArtifactOutput : Codable
+{
+    /**
+    * URL to access the generated image
+    */
+    // @ApiMember(Description="URL to access the generated image")
+    public var url:String?
+
+    /**
+    * Filename of the generated image
+    */
+    // @ApiMember(Description="Filename of the generated image")
+    public var fileName:String?
+
+    /**
+    * Provider used for image generation
+    */
+    // @ApiMember(Description="Provider used for image generation")
+    public var provider:String?
 
     required public init(){}
 }

@@ -54,5 +54,28 @@ final class OpenAiTests : @unchecked Sendable {
 
         #expect(response.results![0].text!.contains("thermodynamics"))
     }
+    
+    // Code example only
+    func Does_watermark_video() async throws {
+        let client = createAiServerClient()
+        
+        let videoData = Data()
+        let watermarkData = Data()
+
+        let request = WatermarkVideo()
+        request.position = .BottomRight
+
+        let response = try client.postFilesWithRequest(request: request,
+            files: [
+                UploadFile(fileName: "video.mp4", data:videoData, fieldName:"video"),
+                UploadFile(fileName: "watermark.jpg", data:watermarkData, fieldName:"watermark")
+            ])
+        
+        let responseA = try await client.postFilesWithRequestAsync(request: request,
+            files: [
+                UploadFile(fileName: "video.mp4", data:videoData, fieldName:"video"),
+                UploadFile(fileName: "watermark.jpg", data:watermarkData, fieldName:"watermark")
+            ])
+    }
 
 }
